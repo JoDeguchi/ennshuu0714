@@ -1,20 +1,93 @@
-﻿// ennshuu0714.cpp : このファイルには 'main' 関数が含まれています。プログラム実行の開始と終了がそこで行われます。
-//
-
+﻿
 #include <iostream>
+#include "EnemyFactory.h"
+#include "Enemy.h"
+#include "SceneOP.h"
+#include "SceneTest.h"
+#include "SceneED.h"
 
+#include "conio.h"
+#include <cstdlib> 
+
+enum
+{
+    SCENE_OP,       //  タイトル
+    SCENE_GAME,     //  ゲーム中身
+    SCENE_RESULT,   //  結果
+};
+
+
+//  ゲーム管理クラス
+class GameManager
+{
+private:
+    int scene = SCENE_OP;   //  タイトル画面から開始
+    
+    //  コンストラクタ
+    GameManager() {}
+
+    SceneOP OP;
+    SceneTest Game;
+    SceneED ED;
+    
+
+public:
+    //  コピーの禁止　コピーコンストラクタ
+    //  constで値を変えない
+    GameManager(const GameManager&) = delete;
+    GameManager& operator=(const GameManager&) = delete;
+
+    //  スタティック（値を保持する役割）
+    //  インスタンス１つだけで
+    static GameManager& Instance()
+    {
+        static GameManager instance;    //  C++11以降のスレッドセーフなローカル
+        return instance;
+
+    }
+    //  ゲーム処理
+    void StartGame()
+    {
+        while (1)
+        {
+            //  切り替えるときに画面をクリーンにする
+            system("cls");
+
+            switch (scene)
+            {
+            case SCENE_OP:
+              
+                OP.Mes();
+                scene = SCENE_GAME;
+                break;
+
+            case SCENE_GAME:
+         
+                Game.Mes(); 
+                Game.EnemyUpdate();
+                scene = SCENE_RESULT;
+                break;
+
+            case SCENE_RESULT:
+              
+                ED.Mes();
+                scene = SCENE_OP;
+                break;
+
+            }
+            // キー入力　別々だとちかちかするのでwhileでまとめる
+            while (_kbhit()) {}
+            _getch();
+        }
+
+    }
+
+
+};
+   
 int main()
 {
-    std::cout << "Hello World!\n";
+    GameManager::Instance().StartGame();
+    return 0;
 }
 
-// プログラムの実行: Ctrl + F5 または [デバッグ] > [デバッグなしで開始] メニュー
-// プログラムのデバッグ: F5 または [デバッグ] > [デバッグの開始] メニュー
-
-// 作業を開始するためのヒント: 
-//    1. ソリューション エクスプローラー ウィンドウを使用してファイルを追加/管理します 
-//   2. チーム エクスプローラー ウィンドウを使用してソース管理に接続します
-//   3. 出力ウィンドウを使用して、ビルド出力とその他のメッセージを表示します
-//   4. エラー一覧ウィンドウを使用してエラーを表示します
-//   5. [プロジェクト] > [新しい項目の追加] と移動して新しいコード ファイルを作成するか、[プロジェクト] > [既存の項目の追加] と移動して既存のコード ファイルをプロジェクトに追加します
-//   6. 後ほどこのプロジェクトを再び開く場合、[ファイル] > [開く] > [プロジェクト] と移動して .sln ファイルを選択します
